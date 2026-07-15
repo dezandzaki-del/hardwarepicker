@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tubes Hardware Picker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(180deg, #0a1128 0%, #0d1b3e 50%, #0a1128 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card-form {
+            background-color: rgba(22, 33, 62, 0.6);
+            border: 1px solid rgba(88, 166, 255, 0.25);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 0 30px rgba(59, 109, 255, 0.1);
+        }
+        .form-label {
+            color: #c9d6f5;
+            font-weight: 500;
+        }
+        .form-select, .form-control {
+            background-color: rgba(10, 17, 40, 0.8);
+            color: #ffffff;
+            border: 1px solid rgba(88, 166, 255, 0.3);
+        }
+        .form-select:focus, .form-control:focus {
+            background-color: rgba(10, 17, 40, 0.8);
+            color: #ffffff;
+            border-color: #58a6ff;
+            box-shadow: 0 0 0 0.25rem rgba(88, 166, 255, 0.25);
+        }
+        .form-select option {
+            background-color: #0d1b3e;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #4f7fff, #8a6dff);
+            border: none;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #6a93ff, #9d83ff);
+        }
+        .logout-link {
+            color: #8b9bc4;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .logout-link:hover {
+            color: #ff7e8a;
+        }
+        h1 {
+            font-weight: 700;
+            background: linear-gradient(90deg, #6ab0ff, #b08aff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            color: #8b9bc4;
+        }
+        i.fa-laptop {
+            color: #6ab0ff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-form shadow">
+        <div class="text-center mb-4">
+            <i class="fas fa-laptop fa-2x mb-2" style="color:#58a6ff;"></i>
+            <h1 class="h3">Cari Laptop Impianmu</h1>
+            <p class="subtitle">Pilih kategori dan budget, kami carikan rekomendasi terbaik</p>
+        </div>
+
+        <form th:action="@{/rekomendasi}" method="get">
+
+            <div class="mb-3">
+                <label for="kategori" class="form-label">
+                    <i class="fas fa-tags me-1"></i> Kategori
+                </label>
+                <select class="form-select" id="kategori" name="kategori" required>
+                    <option value="Kuliah / Kerja Standar" selected>Kuliah / Kerja Standar</option>
+                    <option value="Gaming">Gaming</option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label for="budget" class="form-label">
+                    <i class="fas fa-wallet me-1"></i> Budget (Rp)
+                </label>
+                <input type="number" class="form-control" id="budget" name="budget"
+                       placeholder="Contoh: 10000000" min="0" step="100000" required>
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-search me-1"></i> Cari Rekomendasi
+                </button>
+            </div>
+        </form>
+
+        <div class="text-center mt-4">
+            <a th:href="@{/logout}" class="logout-link">
+                <i class="fas fa-sign-out-alt me-1"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

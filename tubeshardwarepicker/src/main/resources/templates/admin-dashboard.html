@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Hardware Picker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(180deg, #0a1128 0%, #0d1b3e 100%);
+            color: #e0e8ff;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        /* Navbar */
+        .navbar-admin {
+            background: rgba(10, 17, 40, 0.95);
+            border-bottom: 1px solid rgba(88,166,255,0.2);
+            backdrop-filter: blur(12px);
+            padding: 14px 0;
+        }
+        .navbar-brand-text {
+            font-weight: 700;
+            font-size: 1.15rem;
+            background: linear-gradient(90deg, #6ab0ff, #b08aff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .badge-admin-role {
+            background: rgba(255,120,60,0.2);
+            color: #ffaa77;
+            border: 1px solid rgba(255,120,60,0.4);
+            font-size: 0.72rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        /* Stat cards */
+        .stat-card {
+            background: rgba(22,33,62,0.7);
+            border: 1px solid rgba(88,166,255,0.2);
+            border-radius: 14px;
+            padding: 22px 24px;
+            transition: transform .2s;
+        }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+        }
+        .stat-value { font-size: 2rem; font-weight: 700; }
+        /* Table card */
+        .table-card {
+            background: rgba(22,33,62,0.7);
+            border: 1px solid rgba(88,166,255,0.18);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .table-card-header {
+            background: rgba(10,17,40,0.6);
+            border-bottom: 1px solid rgba(88,166,255,0.18);
+            padding: 18px 24px;
+        }
+        .table thead th {
+            background: rgba(8, 14, 35, 0.95);
+            color: #7a8bb5;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 1px solid rgba(88,166,255,0.15);
+            padding: 14px 16px;
+        }
+        .table tbody td {
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 14px 16px;
+            vertical-align: middle;
+            color: #c8d4f0;
+            font-size: 0.88rem;
+            background: transparent;
+        }
+        /* Baris alternating supaya mudah dibaca */
+        .table tbody tr:nth-child(even) td {
+            background: rgba(255,255,255,0.02);
+        }
+        .table tbody tr:hover td {
+            background: rgba(88,166,255,0.07) !important;
+        }
+        .table tbody tr:last-child td { border-bottom: none; }
+
+        /* Nomor urut */
+        .col-no {
+            color: #4a5780;
+            font-size: 0.78rem;
+            font-weight: 600;
+            width: 36px;
+        }
+
+        /* Nama laptop — putih terang, bukan biru */
+        .laptop-name {
+            color: #eef2ff;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Harga — kuning amber */
+        .harga-text {
+            color: #f0b429;
+            font-weight: 700;
+            font-size: 0.88rem;
+        }
+
+        /* Rating — putih dengan bintang kuning kecil */
+        .rating-text {
+            color: #d0daf5;
+            font-size: 0.85rem;
+        }
+        .rating-text .fa-star {
+            color: #f0b429;
+            font-size: 0.72rem;
+            vertical-align: 1px;
+        }
+
+        /* Spesifikasi — abu terang, cukup kontras */
+        .spec-text {
+            color: #8fa3c8;
+            font-size: 0.82rem;
+        }
+
+        .laptop-thumb {
+            width: 56px; height: 40px;
+            border-radius: 7px;
+            object-fit: cover;
+            border: 1px solid rgba(88,166,255,0.15);
+        }
+        .laptop-thumb-placeholder {
+            width: 56px; height: 40px;
+            border-radius: 7px;
+            background: rgba(88,166,255,0.08);
+            border: 1px dashed rgba(88,166,255,0.2);
+            display: flex; align-items: center; justify-content: center;
+            color: rgba(88,166,255,0.35);
+            font-size: 1rem;
+        }
+        .badge-kategori {
+            font-size: 0.71rem;
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+        /* Kuliah: hijau teal solid supaya teks terbaca jelas */
+        .badge-kuliah {
+            background: rgba(20, 160, 110, 0.18);
+            color: #4dd6a0;
+            border: 1px solid rgba(20,160,110,0.35);
+        }
+        /* Gaming: oranye kemerahan solid */
+        .badge-gaming {
+            background: rgba(220, 70, 70, 0.18);
+            color: #f07070;
+            border: 1px solid rgba(220,70,70,0.35);
+        }
+        .btn-edit {
+            background: rgba(60, 130, 240, 0.12);
+            border: 1px solid rgba(60,130,240,0.45);
+            color: #7bb3f5;
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 5px 14px;
+            border-radius: 8px;
+            transition: background .15s, color .15s;
+            white-space: nowrap;
+        }
+        .btn-edit:hover {
+            background: rgba(60,130,240,0.28);
+            color: #a8ceff;
+            border-color: rgba(60,130,240,0.7);
+        }
+        .btn-hapus {
+            background: rgba(210, 60, 60, 0.1);
+            border: 1px solid rgba(210,60,60,0.4);
+            color: #f08080;
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 5px 14px;
+            border-radius: 8px;
+            transition: background .15s, color .15s;
+            white-space: nowrap;
+        }
+        .btn-hapus:hover {
+            background: rgba(210,60,60,0.25);
+            color: #ffaaaa;
+            border-color: rgba(210,60,60,0.7);
+        }
+        .btn-tambah {
+            background: linear-gradient(90deg, #4f7fff, #8a6dff);
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            padding: 9px 20px;
+            color: white;
+            transition: opacity .2s, transform .2s;
+        }
+        .btn-tambah:hover { opacity: .88; transform: translateY(-1px); color: white; }
+        /* Alert sukses */
+        .toast-sukses {
+            position: fixed; top: 80px; right: 24px; z-index: 9999;
+            min-width: 300px;
+        }
+        /* Empty state */
+        .empty-state { padding: 56px 20px; text-align: center; color: rgba(200,210,255,0.45); }
+        .empty-state i { font-size: 3rem; margin-bottom: 16px; display: block; }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-admin sticky-top">
+    <div class="container-fluid px-4">
+        <span class="navbar-brand-text">
+            <i class="fas fa-laptop me-2"></i>Hardware Picker
+        </span>
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge-admin-role"><i class="fas fa-shield-alt me-1"></i>Admin</span>
+            <a th:href="@{/logout}" class="btn btn-sm btn-outline-secondary text-white-50 border-secondary" style="font-size:.82rem; border-radius:8px;">
+                <i class="fas fa-sign-out-alt me-1"></i>Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- Flash message sukses -->
+    <div th:if="${sukses}" class="toast-sukses">
+        <div class="alert alert-success d-flex align-items-center gap-2 shadow" role="alert" style="border-radius:12px; font-size:.9rem;">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${sukses}"></span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    <!-- Page header -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h4 class="fw-bold mb-0" style="color:#c8d2ff;">Manajemen Data Laptop</h4>
+            <p class="mb-0 mt-1" style="color:rgba(200,210,255,.5); font-size:.85rem;">Kelola seluruh data laptop dalam database</p>
+        </div>
+        <a th:href="@{/admin/laptop/tambah}" class="btn btn-tambah">
+            <i class="fas fa-plus me-1"></i>Tambah Laptop
+        </a>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon" style="background:rgba(88,166,255,0.15);">
+                        <i class="fas fa-laptop" style="color:#6ab0ff;"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value" th:text="${totalLaptop}">0</div>
+                        <div style="color:rgba(200,210,255,.5); font-size:.8rem;">Total Laptop</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon" style="background:rgba(0,168,100,0.15);">
+                        <i class="fas fa-graduation-cap" style="color:#5dde9e;"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value"
+                             th:text="${#lists.size(laptops.?[kategori == 'Kuliah / Kerja Standar'])}">0</div>
+                        <div style="color:rgba(200,210,255,.5); font-size:.8rem;">Kuliah / Kerja</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon" style="background:rgba(255,80,80,0.15);">
+                        <i class="fas fa-gamepad" style="color:#ff8a8a;"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value"
+                             th:text="${#lists.size(laptops.?[kategori == 'Gaming'])}">0</div>
+                        <div style="color:rgba(200,210,255,.5); font-size:.8rem;">Gaming</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon" style="background:rgba(255,180,50,0.15);">
+                        <i class="fas fa-star" style="color:#ffd060;"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value" style="font-size:1.4rem; padding-top:2px;">
+                            <span th:text="${avgRating}">0.0</span>
+                        </div>
+                        <div style="color:rgba(200,210,255,.5); font-size:.8rem;">Rata-rata Rating</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel laptop -->
+    <div class="table-card">
+        <div class="table-card-header d-flex align-items-center justify-content-between">
+            <h6 class="fw-semibold mb-0" style="color:#c8d2ff;">
+                <i class="fas fa-table me-2" style="color:#6ab0ff;"></i>Daftar Laptop
+            </h6>
+            <span style="font-size:.8rem; color:rgba(200,210,255,.5);" th:text="${totalLaptop} + ' data'"></span>
+        </div>
+
+        <!-- Empty state -->
+        <div th:if="${totalLaptop == 0}" class="empty-state">
+            <i class="fas fa-database"></i>
+            <p>Belum ada data laptop. Klik <strong>Tambah Laptop</strong> untuk memulai.</p>
+        </div>
+
+        <!-- Table -->
+        <div th:unless="${totalLaptop == 0}" class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Gambar</th>
+                        <th>Nama Laptop</th>
+                        <th>Kategori</th>
+                        <th>Harga</th>
+                        <th>Rating</th>
+                        <th>Spesifikasi</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="laptop, stat : ${laptops}">
+                        <td class="col-no" th:text="${stat.index + 1}"></td>
+                        <td>
+                            <img th:if="${laptop.gambar != null and !#strings.isEmpty(laptop.gambar)}"
+                                 th:src="${#strings.startsWith(laptop.gambar, 'http')} ? ${laptop.gambar} : @{'/images/laptops/' + ${laptop.gambar}}"
+                                 class="laptop-thumb" th:alt="${laptop.nama}">
+                            <div th:unless="${laptop.gambar != null and !#strings.isEmpty(laptop.gambar)}"
+                                 class="laptop-thumb-placeholder">
+                                <i class="fas fa-image"></i>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="laptop-name" th:text="${laptop.nama}"></span>
+                        </td>
+                        <td>
+                            <span th:if="${laptop.kategori == 'Gaming'}" class="badge-kategori badge-gaming">
+                                <i class="fas fa-gamepad me-1"></i>Gaming
+                            </span>
+                            <span th:unless="${laptop.kategori == 'Gaming'}" class="badge-kategori badge-kuliah">
+                                <i class="fas fa-graduation-cap me-1"></i>Kuliah / Kerja
+                            </span>
+                        </td>
+                        <td>
+                            <span class="harga-text"
+                                  th:text="'Rp ' + ${#numbers.formatInteger(laptop.harga, 0, 'POINT')}"></span>
+                        </td>
+                        <td>
+                            <span class="rating-text" th:if="${laptop.rating != null}">
+                                <i class="fas fa-star"></i>
+                                <span th:text="${laptop.rating}"></span>
+                            </span>
+                            <span th:unless="${laptop.rating != null}" style="color:#3a4a6a;">—</span>
+                        </td>
+                        <td style="max-width:210px;">
+                            <span class="spec-text text-truncate d-inline-block" style="max-width:200px;"
+                                  th:text="${laptop.spesifikasi}"></span>
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex gap-2 justify-content-center">
+                                <a th:href="@{/admin/laptop/edit/{id}(id=${laptop.id})}" class="btn btn-edit">
+                                    <i class="fas fa-pen me-1"></i>Edit
+                                </a>
+                                <form th:action="@{/admin/laptop/hapus/{id}(id=${laptop.id})}" method="POST"
+                                      onsubmit="return confirmHapus(this)">
+                                    <button type="submit" class="btn btn-hapus">
+                                        <i class="fas fa-trash me-1"></i>Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div><!-- /container -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function confirmHapus(form) {
+        return confirm('Yakin ingin menghapus laptop ini? Tindakan ini tidak dapat dibatalkan.');
+    }
+    // Auto-dismiss alert sukses setelah 4 detik
+    setTimeout(() => {
+        const alert = document.querySelector('.toast-sukses .alert');
+        if (alert) alert.style.opacity = '0';
+    }, 4000);
+</script>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Hardware Picker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: #03091a;
+            min-height: 100vh;
+            display: flex;
+            align-items: stretch;
+            overflow: hidden;
+        }
+
+        /* LEFT PANEL */
+        .left-panel {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 52px;
+            overflow: hidden;
+            background: #03091a;
+        }
+        .circuit-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%; height: 100%;
+        }
+        .left-vignette {
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse 60% 70% at 50% 50%,
+                rgba(3,9,26,0.45) 0%,
+                rgba(3,9,26,0.72) 50%,
+                rgba(3,9,26,0.95) 100%);
+            pointer-events: none;
+        }
+        .left-content {
+            position: relative; z-index: 2;
+            text-align: center; max-width: 420px;
+        }
+        .brand-logo {
+            width: 82px; height: 82px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+            border-radius: 22px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 26px;
+            font-size: 1.9rem; color: #fff;
+            box-shadow: 0 0 32px rgba(14,165,233,0.5), 0 0 0 1px rgba(255,255,255,0.1);
+        }
+        .brand-title {
+            font-size: 2.8rem; font-weight: 800; letter-spacing: -1px;
+            background: linear-gradient(140deg, #ffffff 0%, #bae6fd 40%, #38bdf8 100%);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1; margin-bottom: 14px;
+        }
+        .brand-sub {
+            font-size: 0.95rem; color: rgba(148,163,184,0.75);
+            line-height: 1.7; margin-bottom: 44px;
+        }
+        .feat-grid { display: flex; flex-direction: column; gap: 11px; text-align: left; }
+        .feat-item {
+            display: flex; align-items: center; gap: 14px;
+            background: rgba(14,165,233,0.06);
+            border: 1px solid rgba(14,165,233,0.18);
+            border-radius: 14px; padding: 14px 18px;
+            backdrop-filter: blur(6px);
+            transition: background .2s, border-color .2s;
+        }
+        .feat-item:hover { background: rgba(14,165,233,0.1); border-color: rgba(14,165,233,0.35); }
+        .feat-icon { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+        .feat-text strong { display: block; color: #e2e8f0; font-size: .88rem; font-weight: 600; margin-bottom: 2px; }
+        .feat-text span   { color: rgba(148,163,184,.58); font-size: .77rem; }
+
+        /* RIGHT PANEL */
+        .right-panel {
+            width: 460px; flex-shrink: 0;
+            background: #040c22;
+            border-left: 1px solid rgba(14,165,233,0.15);
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 52px 44px; position: relative;
+        }
+        .right-panel::before {
+            content: ''; position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, #0ea5e9 40%, #6366f1 70%, transparent);
+        }
+        .login-title { font-size: 1.7rem; font-weight: 700; color: #f1f5f9; letter-spacing: -.4px; margin-bottom: 6px; }
+        .login-sub   { font-size: .87rem; color: rgba(148,163,184,.6); margin-bottom: 36px; }
+        .err-box {
+            background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 11px; color: #fca5a5; font-size: .84rem;
+            padding: 12px 16px; margin-bottom: 22px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .field-group { margin-bottom: 18px; }
+        .field-label { display: block; font-size: .74rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .7px; margin-bottom: 8px; }
+        .field-wrap  { position: relative; }
+        .field-input {
+            width: 100%;
+            background: rgba(14,165,233,0.05); border: 1px solid rgba(14,165,233,0.15);
+            border-radius: 12px; padding: 13px 16px 13px 46px;
+            color: #e2e8f0; font-size: .92rem; font-family: 'Inter',sans-serif;
+            outline: none; transition: border-color .2s, background .2s, box-shadow .2s;
+        }
+        .field-input::placeholder { color: rgba(100,116,139,.45); }
+        .field-input:focus {
+            background: rgba(14,165,233,0.08); border-color: rgba(14,165,233,.6);
+            box-shadow: 0 0 0 3px rgba(14,165,233,.12);
+        }
+        .field-ico { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: rgba(100,116,139,.6); font-size: .85rem; pointer-events: none; transition: color .2s; }
+        .field-wrap:focus-within .field-ico { color: #38bdf8; }
+        .btn-masuk {
+            width: 100%; padding: 14px; border: none; border-radius: 12px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+            color: #fff; font-size: .95rem; font-weight: 600; font-family: 'Inter',sans-serif;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px;
+            box-shadow: 0 8px 28px rgba(14,165,233,.35);
+            transition: transform .2s, box-shadow .2s, opacity .2s; margin-top: 10px;
+        }
+        .btn-masuk:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(14,165,233,.5); opacity: .93; }
+        .btn-masuk:active { transform: translateY(0); }
+        .panel-note {
+            margin-top: 28px; padding-top: 22px;
+            border-top: 1px solid rgba(14,165,233,0.1);
+            font-size: .78rem; color: rgba(100,116,139,.5); text-align: center; line-height: 1.6;
+        }
+        @media (max-width: 860px) {
+            body { flex-direction: column; overflow: auto; }
+            .left-panel { min-height: 300px; padding: 40px 24px; }
+            .feat-grid  { display: none; }
+            .brand-sub  { margin-bottom: 0; }
+            .right-panel { width: 100%; border-left: none; padding: 40px 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+
+    <!-- Circuit SVG — cyan/blue glow tech lines, no laptop -->
+    <svg class="circuit-bg" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <!-- Glow filters -->
+            <filter id="gCyan" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="gBlue" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="gStrong" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+
+            <!-- Cyan gradient trace -->
+            <linearGradient id="trCyan" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#00d4ff" stop-opacity="0"/>
+                <stop offset="30%" stop-color="#00d4ff" stop-opacity="0.9"/>
+                <stop offset="70%" stop-color="#00d4ff" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#00d4ff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="trCyanV" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#00d4ff" stop-opacity="0"/>
+                <stop offset="30%" stop-color="#00d4ff" stop-opacity="0.9"/>
+                <stop offset="70%" stop-color="#00d4ff" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#00d4ff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="trBlue" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#3b82f6" stop-opacity="0"/>
+                <stop offset="40%" stop-color="#3b82f6" stop-opacity="0.85"/>
+                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.2"/>
+            </linearGradient>
+            <linearGradient id="trBlueV" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3b82f6" stop-opacity="0"/>
+                <stop offset="40%" stop-color="#3b82f6" stop-opacity="0.85"/>
+                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.2"/>
+            </linearGradient>
+            <linearGradient id="trPurple" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#818cf8" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#818cf8" stop-opacity="0.7"/>
+                <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="trPurpleV" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#818cf8" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#818cf8" stop-opacity="0.7"/>
+                <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+            </linearGradient>
+        </defs>
+
+        <!-- ── BACKGROUND BASE ── -->
+        <rect width="900" height="700" fill="#03091a"/>
+
+        <!-- ── HORIZONTAL TRACES (main bright cyan) ── -->
+        <line x1="0"   y1="60"  x2="900" y2="60"  stroke="url(#trCyan)"   stroke-width="1.5" filter="url(#gCyan)"/>
+        <line x1="0"   y1="180" x2="900" y2="180" stroke="url(#trBlue)"   stroke-width="1.2" filter="url(#gBlue)"/>
+        <line x1="0"   y1="300" x2="900" y2="300" stroke="url(#trCyan)"   stroke-width="1.5" filter="url(#gCyan)"/>
+        <line x1="0"   y1="420" x2="900" y2="420" stroke="url(#trPurple)" stroke-width="1.2" filter="url(#gBlue)"/>
+        <line x1="0"   y1="540" x2="900" y2="540" stroke="url(#trBlue)"   stroke-width="1.5" filter="url(#gCyan)"/>
+        <line x1="0"   y1="640" x2="900" y2="640" stroke="url(#trCyan)"   stroke-width="1"   filter="url(#gBlue)"/>
+
+        <!-- Thinner secondary horizontal -->
+        <line x1="0"   y1="120" x2="900" y2="120" stroke="#0ea5e9" stroke-width="0.4" stroke-opacity="0.25"/>
+        <line x1="0"   y1="240" x2="900" y2="240" stroke="#6366f1" stroke-width="0.4" stroke-opacity="0.25"/>
+        <line x1="0"   y1="360" x2="900" y2="360" stroke="#0ea5e9" stroke-width="0.4" stroke-opacity="0.25"/>
+        <line x1="0"   y1="480" x2="900" y2="480" stroke="#6366f1" stroke-width="0.4" stroke-opacity="0.25"/>
+        <line x1="0"   y1="600" x2="900" y2="600" stroke="#0ea5e9" stroke-width="0.4" stroke-opacity="0.25"/>
+
+        <!-- ── VERTICAL TRACES ── -->
+        <line x1="80"  y1="0" x2="80"  y2="700" stroke="url(#trCyanV)"   stroke-width="1.5" filter="url(#gCyan)"/>
+        <line x1="220" y1="0" x2="220" y2="700" stroke="url(#trBlueV)"   stroke-width="1.2" filter="url(#gBlue)"/>
+        <line x1="380" y1="0" x2="380" y2="700" stroke="url(#trPurpleV)" stroke-width="1.2" filter="url(#gBlue)"/>
+        <line x1="540" y1="0" x2="540" y2="700" stroke="url(#trCyanV)"   stroke-width="1.5" filter="url(#gCyan)"/>
+        <line x1="700" y1="0" x2="700" y2="700" stroke="url(#trBlueV)"   stroke-width="1.2" filter="url(#gBlue)"/>
+        <line x1="840" y1="0" x2="840" y2="700" stroke="url(#trPurpleV)" stroke-width="1"   filter="url(#gBlue)"/>
+
+        <!-- Thinner secondary vertical -->
+        <line x1="150" y1="0" x2="150" y2="700" stroke="#0ea5e9" stroke-width="0.4" stroke-opacity="0.2"/>
+        <line x1="300" y1="0" x2="300" y2="700" stroke="#6366f1" stroke-width="0.4" stroke-opacity="0.2"/>
+        <line x1="460" y1="0" x2="460" y2="700" stroke="#0ea5e9" stroke-width="0.4" stroke-opacity="0.2"/>
+        <line x1="620" y1="0" x2="620" y2="700" stroke="#6366f1" stroke-width="0.4" stroke-opacity="0.2"/>
+        <line x1="770" y1="0" x2="770" y2="700" stroke="#0ea5e9" stroke-width="0.4" stroke-opacity="0.2"/>
+
+        <!-- ── BRIGHT INTERSECTION NODES (via holes) ── -->
+        <!-- Cyan bright nodes -->
+        <circle cx="80"  cy="60"  r="5" fill="#00d4ff" filter="url(#gStrong)" opacity="0.9"/>
+        <circle cx="540" cy="60"  r="5" fill="#00d4ff" filter="url(#gStrong)" opacity="0.9"/>
+        <circle cx="80"  cy="300" r="5" fill="#00d4ff" filter="url(#gStrong)" opacity="0.9"/>
+        <circle cx="540" cy="300" r="5" fill="#00d4ff" filter="url(#gStrong)" opacity="0.9"/>
+        <circle cx="80"  cy="540" r="5" fill="#00d4ff" filter="url(#gStrong)" opacity="0.9"/>
+        <circle cx="540" cy="540" r="5" fill="#00d4ff" filter="url(#gStrong)" opacity="0.9"/>
+        <circle cx="840" cy="300" r="4" fill="#00d4ff" filter="url(#gCyan)"   opacity="0.8"/>
+        <circle cx="380" cy="540" r="4" fill="#00d4ff" filter="url(#gCyan)"   opacity="0.8"/>
+
+        <!-- Blue nodes -->
+        <circle cx="220" cy="180" r="4" fill="#3b82f6" filter="url(#gBlue)" opacity="0.9"/>
+        <circle cx="700" cy="180" r="4" fill="#3b82f6" filter="url(#gBlue)" opacity="0.9"/>
+        <circle cx="220" cy="420" r="4" fill="#3b82f6" filter="url(#gBlue)" opacity="0.9"/>
+        <circle cx="700" cy="420" r="4" fill="#3b82f6" filter="url(#gBlue)" opacity="0.9"/>
+        <circle cx="380" cy="180" r="3" fill="#60a5fa" filter="url(#gBlue)" opacity="0.7"/>
+        <circle cx="840" cy="60"  r="3" fill="#60a5fa" filter="url(#gBlue)" opacity="0.7"/>
+        <circle cx="840" cy="540" r="3" fill="#60a5fa" filter="url(#gBlue)" opacity="0.7"/>
+
+        <!-- Purple nodes -->
+        <circle cx="380" cy="420" r="4" fill="#818cf8" filter="url(#gBlue)" opacity="0.85"/>
+        <circle cx="840" cy="420" r="4" fill="#818cf8" filter="url(#gBlue)" opacity="0.85"/>
+        <circle cx="220" cy="60"  r="3" fill="#a5b4fc" filter="url(#gBlue)" opacity="0.7"/>
+        <circle cx="700" cy="60"  r="3" fill="#a5b4fc" filter="url(#gBlue)" opacity="0.7"/>
+        <circle cx="220" cy="640" r="3" fill="#a5b4fc" filter="url(#gBlue)" opacity="0.7"/>
+
+        <!-- ── OUTER RING NODES (just stroke, no fill) ── -->
+        <circle cx="80"  cy="60"  r="9"  fill="none" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.5"/>
+        <circle cx="540" cy="300" r="9"  fill="none" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.5"/>
+        <circle cx="540" cy="60"  r="9"  fill="none" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.5"/>
+        <circle cx="80"  cy="300" r="9"  fill="none" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.5"/>
+        <circle cx="220" cy="180" r="7"  fill="none" stroke="#3b82f6" stroke-width="1" stroke-opacity="0.5"/>
+        <circle cx="700" cy="420" r="7"  fill="none" stroke="#3b82f6" stroke-width="1" stroke-opacity="0.5"/>
+        <circle cx="380" cy="420" r="7"  fill="none" stroke="#818cf8" stroke-width="1" stroke-opacity="0.5"/>
+
+        <!-- ── IC CHIP BLOCKS ── -->
+        <!-- Chip 1 — top left -->
+        <rect x="16" y="16" width="100" height="52" rx="6" fill="none" stroke="#00d4ff" stroke-width="1.2" stroke-opacity="0.7" filter="url(#gCyan)"/>
+        <rect x="22" y="22" width="88"  height="40" rx="3" fill="rgba(0,212,255,0.05)"/>
+        <line x1="16" y1="30" x2="5"  y2="30" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.7"/>
+        <line x1="16" y1="38" x2="5"  y2="38" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.7"/>
+        <line x1="16" y1="46" x2="5"  y2="46" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.7"/>
+        <line x1="16" y1="54" x2="5"  y2="54" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.7"/>
+        <line x1="116" y1="30" x2="127" y2="30" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.7"/>
+        <line x1="116" y1="38" x2="127" y2="38" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.7"/>
+        <line x1="116" y1="46" x2="127" y2="46" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.7"/>
+        <line x1="116" y1="54" x2="127" y2="54" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.7"/>
+
+        <!-- Chip 2 — bottom right -->
+        <rect x="760" y="590" width="110" height="58" rx="6" fill="none" stroke="#3b82f6" stroke-width="1.2" stroke-opacity="0.7" filter="url(#gBlue)"/>
+        <rect x="766" y="596" width="98"  height="46" rx="3" fill="rgba(59,130,246,0.05)"/>
+        <line x1="760" y1="604" x2="748" y2="604" stroke="#3b82f6" stroke-width="1" stroke-opacity="0.7"/>
+        <line x1="760" y1="614" x2="748" y2="614" stroke="#3b82f6" stroke-width="1" stroke-opacity="0.7"/>
+        <line x1="760" y1="624" x2="748" y2="624" stroke="#3b82f6" stroke-width="1" stroke-opacity="0.7"/>
+        <line x1="870" y1="604" x2="882" y2="604" stroke="#3b82f6" stroke-width="1" stroke-opacity="0.7"/>
+        <line x1="870" y1="614" x2="882" y2="614" stroke="#3b82f6" stroke-width="1" stroke-opacity="0.7"/>
+        <line x1="870" y1="624" x2="882" y2="624" stroke="#3b82f6" stroke-width="1" stroke-opacity="0.7"/>
+
+        <!-- Chip 3 — mid right -->
+        <rect x="740" y="240" width="90" height="48" rx="5" fill="none" stroke="#818cf8" stroke-width="1.2" stroke-opacity="0.65" filter="url(#gBlue)"/>
+        <rect x="746" y="246" width="78" height="36" rx="3" fill="rgba(129,140,248,0.05)"/>
+        <line x1="740" y1="252" x2="728" y2="252" stroke="#818cf8" stroke-width="1" stroke-opacity="0.65"/>
+        <line x1="740" y1="260" x2="728" y2="260" stroke="#818cf8" stroke-width="1" stroke-opacity="0.65"/>
+        <line x1="740" y1="268" x2="728" y2="268" stroke="#818cf8" stroke-width="1" stroke-opacity="0.65"/>
+        <line x1="830" y1="252" x2="842" y2="252" stroke="#818cf8" stroke-width="1" stroke-opacity="0.65"/>
+        <line x1="830" y1="260" x2="842" y2="260" stroke="#818cf8" stroke-width="1" stroke-opacity="0.65"/>
+
+        <!-- Chip 4 — left mid bottom -->
+        <rect x="10" y="450" width="90" height="48" rx="5" fill="none" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.6" filter="url(#gCyan)"/>
+        <rect x="16" y="456" width="78" height="36" rx="3" fill="rgba(0,212,255,0.04)"/>
+        <line x1="10"  y1="462" x2="-2"  y2="462" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.6"/>
+        <line x1="10"  y1="470" x2="-2"  y2="470" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.6"/>
+        <line x1="100" y1="462" x2="112" y2="462" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.6"/>
+        <line x1="100" y1="470" x2="112" y2="470" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.6"/>
+
+        <!-- ── HEXAGON ACCENT (top right) ── -->
+        <polygon points="855,20 880,34 880,62 855,76 830,62 830,34"
+                 fill="none" stroke="#00d4ff" stroke-width="1.2" stroke-opacity="0.6" filter="url(#gCyan)"/>
+        <polygon points="855,28 873,38 873,58 855,68 837,58 837,38"
+                 fill="rgba(0,212,255,0.04)" stroke="#00d4ff" stroke-width="0.6" stroke-opacity="0.35"/>
+
+        <!-- ── HEXAGON ACCENT (bottom left) ── -->
+        <polygon points="45,640 70,654 70,682 45,696 20,682 20,654"
+                 fill="none" stroke="#3b82f6" stroke-width="1.2" stroke-opacity="0.55" filter="url(#gBlue)"/>
+        <polygon points="45,648 63,658 63,678 45,688 27,678 27,658"
+                 fill="rgba(59,130,246,0.04)" stroke="#3b82f6" stroke-width="0.6" stroke-opacity="0.3"/>
+
+        <!-- ── DIAGONAL ACCENT LINES ── -->
+        <line x1="0"   y1="0"   x2="150" y2="120" stroke="#00d4ff" stroke-width="0.6" stroke-opacity="0.15"/>
+        <line x1="900" y1="0"   x2="750" y2="120" stroke="#3b82f6" stroke-width="0.6" stroke-opacity="0.15"/>
+        <line x1="0"   y1="700" x2="150" y2="580" stroke="#3b82f6" stroke-width="0.6" stroke-opacity="0.15"/>
+        <line x1="900" y1="700" x2="750" y2="580" stroke="#00d4ff" stroke-width="0.6" stroke-opacity="0.15"/>
+
+        <!-- ── EXTRA SCATTERED DOTS ── -->
+        <circle cx="150" cy="120" r="2.5" fill="#00d4ff" opacity="0.5"/>
+        <circle cx="300" cy="60"  r="2"   fill="#3b82f6" opacity="0.5"/>
+        <circle cx="460" cy="240" r="2.5" fill="#818cf8" opacity="0.5"/>
+        <circle cx="620" cy="60"  r="2"   fill="#00d4ff" opacity="0.5"/>
+        <circle cx="770" cy="300" r="2.5" fill="#3b82f6" opacity="0.5"/>
+        <circle cx="150" cy="420" r="2"   fill="#818cf8" opacity="0.5"/>
+        <circle cx="300" cy="540" r="2.5" fill="#00d4ff" opacity="0.5"/>
+        <circle cx="460" cy="480" r="2"   fill="#3b82f6" opacity="0.5"/>
+        <circle cx="620" cy="420" r="2.5" fill="#818cf8" opacity="0.5"/>
+        <circle cx="770" cy="540" r="2"   fill="#00d4ff" opacity="0.5"/>
+        <circle cx="150" cy="600" r="2"   fill="#3b82f6" opacity="0.5"/>
+        <circle cx="620" cy="640" r="2.5" fill="#818cf8" opacity="0.5"/>
+    </svg>
+
+    <div class="left-vignette"></div>
+
+    <div class="left-content">
+        <div class="brand-logo">
+            <i class="fas fa-laptop-code"></i>
+        </div>
+        <h1 class="brand-title">Hardware<br>Picker</h1>
+        <p class="brand-sub">Temukan laptop terbaik sesuai kebutuhan<br>dan budget kamu dengan mudah.</p>
+        <div class="feat-grid">
+            <div class="feat-item">
+                <div class="feat-icon" style="background:rgba(14,165,233,0.14);">
+                    <i class="fas fa-magnifying-glass" style="color:#38bdf8;"></i>
+                </div>
+                <div class="feat-text">
+                    <strong>Rekomendasi Cerdas</strong>
+                    <span>Filter berdasarkan kategori &amp; budget</span>
+                </div>
+            </div>
+            <div class="feat-item">
+                <div class="feat-icon" style="background:rgba(245,158,11,0.14);">
+                    <i class="fas fa-star" style="color:#fbbf24;"></i>
+                </div>
+                <div class="feat-text">
+                    <strong>Rating &amp; Spesifikasi</strong>
+                    <span>Perbandingan detail setiap laptop</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+    <h2 class="login-title">Selamat datang</h2>
+    <p class="login-sub">Masuk untuk melanjutkan ke aplikasi</p>
+
+    <div th:if="${error}" class="err-box">
+        <i class="fas fa-circle-exclamation"></i>
+        <span>Username atau password salah. Silakan coba lagi.</span>
+    </div>
+
+    <form th:action="@{/login}" method="POST">
+        <div class="field-group">
+            <label class="field-label">Username</label>
+            <div class="field-wrap">
+                <input type="text" name="username" class="field-input"
+                       placeholder="Masukkan username" required autocomplete="username">
+                <span class="field-ico"><i class="fas fa-user"></i></span>
+            </div>
+        </div>
+        <div class="field-group">
+            <label class="field-label">Password</label>
+            <div class="field-wrap">
+                <input type="password" name="password" class="field-input"
+                       placeholder="Masukkan password" required autocomplete="current-password">
+                <span class="field-ico"><i class="fas fa-lock"></i></span>
+            </div>
+        </div>
+        <button type="submit" class="btn-masuk">
+            <i class="fas fa-arrow-right-to-bracket"></i> Masuk
+        </button>
+    </form>
+
+    <p class="panel-note">
+        <i class="fas fa-shield-halved" style="color:#0ea5e9; margin-right:5px;"></i>
+        Sistem dilindungi. Hanya pengguna terdaftar yang dapat mengakses.
+    </p>
+</div>
+
+</body>
+</html>
